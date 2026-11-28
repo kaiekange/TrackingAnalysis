@@ -127,7 +127,7 @@ Since `Track-v20261019` the tree also stores, per track, the unbiased-PV covaria
 | Ntuples (personal) | `/eos/home-k/kakang/Run3TrackingAnalysis/Ntuple/` |
 | Analysis outputs | `/eos/home-k/kakang/IPres/analysis/{JetHT,ZeroBias}/` |
 
-Ntuple production version tag is `Track-v20261019` (data only; set in `condor/submitData.py` and `crab/submitData.sh`; MC stays at `Track-v20260210`). Data is now produced with `EventScale=0` (all events), and crab output goes to `T2_BE_IIHE`.
+Ntuple production version tag is `Track-v20261122` (data only; MC stays at `Track-v20260210`), produced with `EventScale=0` (all events), crab output on `T2_BE_IIHE`. Since 2026-11-22 production runs from **one git branch per CMSSW release** (production only, no `analysis/`), each cloned in its own release area `/afs/cern.ch/work/k/kakang/IPres/<release>/src/TrackingAnalysis`: `CMSSW_13_0_13` (2022, 2022EE, 2023, 2023BPix), `CMSSW_15_0_2` (2024), `CMSSW_15_0_15_patch4` (2025), `CMSSW_16_0_7` (2026, local only). The global tag is per dataset (2nd column of the branch's dataset lists); see each branch's CLAUDE.md. The older `Track-v20261019` (2022, made with the wrong release 15_0_16) was deleted on 2026-11-25 after the 2022 results were shown to be identical; the crab scripts on master are no longer used for production.
 
 ## Working Convention
 
@@ -135,18 +135,20 @@ At the end of each session, update the "Last Session" section below.
 
 ### Last Session
 
-**Date:** 2026-11-18 (summarized 2026-11-22). All 2022 ZeroBias eras and JetHT C/D/E run on the new binning; era comparison. Details in memory `project_zerobias_migration.md` (pipeline state, chain script) and `project_era_comparison.md` (numbers, exclusions, hypothesis). Previous session (2026-11-17: ZeroBias migration, pT rebinning) is in the same memory files.
+**Date:** 2026-11-23 to 11-28. Track-v20261122 crab production monitoring: 2022 + 2022EE + 2024 submitted on 11-22, failure resubmits, Pisa site blacklist rule, 2023 submitted on 11-28. Details in memory `project_release_branches.md`, `feedback_crab_blacklist_pisa.md`, `reference_crab_monitoring.md`.
 
 **What was done:**
-- **2022C ip_res reruns checked** (error rule "parameter at limit = fixed"): ungrouped DSCB identical to the snapshot, pt_eta8 errors valid (err/(σ/√2N) 1.27–1.72); remaining −1 errors are all covQual 2. Figures replotted.
-- **ZeroBias 2022D/E/F/G** (E/F/G as separate periods; tuplelist, gitignored) and **JetHT 2022D/E** run with an automatic chain outside the repo: `/afs/cern.ch/work/k/kakang/IPres/chain/chain.sh <sample> <period> ["steps"]` (range → fill (placeholder) → merge → pv_res + pull check → fill → merge → ip_res, stops at the first failed check; ~1h45 per period). JetHT D reused its 11-13 pv_res; old JetHT D quantile jsons deleted (copies in the snapshot).
-- **JetHT pull placeholder**: `fill_hists.cc` writes pulls = 1 + `pull_source` when a period has no pv_res yet (as ZeroBias); `ip_res.cc` refuses `pull_source != "pv_res"` (a missing `pull_source`, i.e. pre-11-18 fill.root, is accepted).
-- **`studies/compare_eras.py` rewritten**: N eras, any sample, any binning, ratio to the first era (`<sample> <dscb|3g> <outdir> <era[:lumi]>...`). Figures `<sample>/test_figures/compare_eras/`.
-- **Result**: C and E good; D, F, G 10–25 % worse (ratio grows with pT; same in ZeroBias and JetHT; PV resolution too). Not the fit (DSCB = 3G = counted half-width), not pileup, not the hit pattern; reco-reported track errors also larger. dz D/C ≈ 1 at η = 0 → pixel charge-sharing hit position suspected (pixel template / GenError / LA IOV change at run 357538). Cause study stopped by the user.
+- **Progress:** 2022 + 2022EE 1904/1907 (3 resubmitted 11-28); 2024 7292/7485 (97 %, 171 resubmitted 11-28). All 4 FNAL-locality tasks (ZB 2024C/E/G, JetMET1 F) unstuck between 11-25 and 11-27 after priority recovered.
+- **Standing rule (user 11-23 "绕过pisa重交"):** resubmit any failed job with `crab resubmit --siteblacklist=T2_IT_Pisa`. Caveat: the global overflow (`HasBeenOverflowRouted`) ignores the resubmit blacklist for tasks whose data is on T1_IT_CNAF, and reruns the job at Pisa anyway. Known failure modes: Pisa 8021/8028 (CNAF `Operation expired`), Vanderbilt 60322 stageout (HTTP 403), FNAL 8028 (new 11-27, moderate rate), Nebraska 50664 (50 h wall-clock kill on ZeroBias 150-lumi jobs; plainly resubmitted per user, recovery with smaller jobs only if they are killed again).
+- **Priority monitoring:** `condor_status -pool cmsgwms-collector-global.cern.ch -any -constraint 'MyType=="Accounting"' -af Name NegotiatorName Priority ResourcesUsed`. 3 negotiators on vocms4100 (main, T1, US). Peak 11-24: main 25k, T1 28k, US 30k (all top-20 % worst). After ~900 jobs drained: main 4.4k, US 9.1k, T1 19k (11-28, main + US now below the analysis-user median).
+- **Submitted 2023 + 2023BPix on 11-28 after priority recovered (user: "交2023"):** 18 crab tasks delivered, 0 errors. UNITSPERJOB JetMET 100, ZeroBias 150. GT 130X_dataRun3_PromptAnalysis_v1 for all 2023 datasets. Breakdown: 2023C ZB 4, JetHT 8; 2023BPix D ZB 2, JetHT 4. Submit logs: `CMSSW_13_0_13/src/TrackingAnalysis/EDAnalyzers/crab/submit_2023{,BPix}_{ZeroBias,JetHT}.log`. `submitData.sh` restored to its pre-2023 state after the run.
 
 **Open items for next session:**
-- JetHT 2022F/G: `crab report` (F 507/515, G 79/83 files on IIHE), then `chain.sh JetHT 2022F` / `2022G`. 2023/2023BPix/2024 production.
-- Unexplained: d0 vs η at 0.1–1 GeV plateau at |η| 1.0–1.3; dz vs η bump at η = 0 (maybe single-pixel z clusters, see memory); vs-φ dz histograms mix σ_PV,dz ×4 (φ deferred); 2022D DSCB wiggle in dz 2.3<|η|<2.5, 1.9–2.3 GeV (fit 3–5 % above the counted width).
-- pv_res DSCB n lower limit 0.5 allows non-normalizable tails (pull check 0.5–2 catches it).
-- Old plot scripts assume 50 pT bins and a `pt` key: `plotting/*`, `list_ip_results.py`, `pipeline/*`, `studies/plot_*`. `ip_res.cc` comment near the error function still states the old at-limit rule. `.root_hist` left in the macro dirs.
-- From before: group-closure plots; pv_NTracks ≥ 20 cut not done; beam-spot cross-check; legacy MC scripts.
+- Watch 2023 + remaining 2024 jobs. Resubmit failures with the Pisa blacklist (standing rule). Expect FNAL 8028 to continue, and possibly new Pisa failures (2023 data is on T1_IT_CNAF / KIT).
+- 2025 (CMSSW_15_0_15_patch4) still not submitted. User will say when; probably after 2023 is well under way, so T1 priority has room.
+- 2026 (CMSSW_16_0_7): don't touch until told.
+- Once a period is done: `crab report` → recovery of notFinishedLumis (if any; ask first) → tuplelist entries for Track-v20261122 → analysis chain.
+- Not yet decided: delete the JetHT tuplelist key `2022_22Sep` (dead paths) and the EOS dirs `JetHT/{json,hists}/2022_22Sep` (old results).
+- chain.sh `check_fill_step` does not check output file sizes (an EOS loss on 11-25 passed the check). A size check or ROOT-open check would catch it (not changed, ask first).
+- `plot_common.cc` may need lumi labels for JetHT 2022F/G before running the draw_* scripts.
+- From before: d0 vs η plateau at |η| 1.0–1.3, dz vs η bump at η = 0, pv_res DSCB n ≥ 0.5, old plot scripts assume 50 pT bins, pv_NTracks ≥ 20 cut, beam-spot cross-check, legacy MC scripts.
