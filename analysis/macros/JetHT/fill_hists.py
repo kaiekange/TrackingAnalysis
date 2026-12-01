@@ -22,12 +22,15 @@ PROXY = "/afs/cern.ch/user/k/kakang/tmp/x509up_u158898"
 
 def cmsenv_run(cmd):
     """Run a shell command in the CMSSW environment. Its xrootd client (5.7.2) works with IIHE;
-    the system one (5.9.8) fails the GSI handshake ("malformed random tag ... kXGS_cert")."""
+    the system one (5.9.8) fails the GSI handshake ("malformed random tag ... kXGS_cert").
+    The el8 release runs in the cmssw-el8 container (lxplus9: xrdfs does not start natively, and a
+    library compiled on el9 cannot be loaded by the el8 jobs). The script goes through stdin because
+    cmssw-el8 -- "..." breaks on single quotes."""
     script = ("source /cvmfs/cms.cern.ch/cmsset_default.sh && "
               "cd /afs/cern.ch/work/k/kakang/IPres/CMSSW_15_0_16/src && eval $(scramv1 runtime -sh) && "
               f"export X509_USER_PROXY={PROXY} && cd {MACRO_DIR} && {cmd}")
-    return subprocess.run(["bash", "-c", script], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          universal_newlines=True, stdin=subprocess.DEVNULL)
+    return subprocess.run(["/cvmfs/cms.cern.ch/common/cmssw-el8", "--", "bash", "-s"], input=script,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
 
 
 def list_files(period):
@@ -62,7 +65,9 @@ def hadd(period, step):
     missing = [i for i, p in enumerate(parts) if not os.path.exists(p)]
     if missing:
         sys.exit(f"{step}: {len(missing)}/{n} job outputs missing: {missing}")
-    subprocess.run(["hadd", "-f", f"{STORAGE}/hists/{period}/{step}.root"] + parts, check=True)
+    out = cmsenv_run(f"hadd -f {STORAGE}/hists/{period}/{step}.root " + " ".join(parts))
+    if out.returncode != 0:
+        sys.exit(f"hadd {step} failed:\n" + out.stdout + out.stderr)
 
 
 def submit(period, step):

@@ -12,13 +12,16 @@ The workflow has two stages:
 
 ## Environment Setup
 
-All commands, including the ROOT analysis macros, run in the CMSSW_15_0_16 environment (ROOT 6.32.13, xrootd 5.7.2). The system ROOT 6.30 / xrootd 5.9.8 fails the GSI handshake with T2_BE_IIHE (`kXGS_cert`). The condor job scripts set this up themselves and request `MY.WantOS = "el8"`. Interactively:
+All commands, including the ROOT analysis macros, run in the CMSSW_15_0_16 environment (ROOT 6.32.13, xrootd 5.7.2). The system ROOT 6.30 / xrootd 5.9.8 fails the GSI handshake with T2_BE_IIHE (`kXGS_cert`). The condor job scripts set this up themselves and request `MY.WantOS = "el8"`. lxplus8 is shut down (since 2026-12): on lxplus9 enter the `cmssw-el8` container first (natively the el8 `xrdfs` does not start: `libreadline.so.7`). Interactively:
 
 ```bash
+/cvmfs/cms.cern.ch/common/cmssw-el8
 source /cvmfs/cms.cern.ch/cmsset_default.sh
 cd /afs/cern.ch/work/k/kakang/IPres/CMSSW_15_0_16/src/
 cmsenv
 ```
+
+The container has no condor commands: run `condor_*`, the submit scripts (`fill_hists.py`, `pv_res.py`, `ip_res.py`) and `chain.sh` on the lxplus9 host. `fill_hists.py` and `chain.sh` start the container themselves for xrdfs, compiling, hadd and the merge check. In scripts pass the commands through stdin (`cmssw-el8 -- bash -s`): `cmssw-el8 -- "..."` breaks on single quotes. Use `&&`, not `;`. Don't combine it with `MY.WantOS = "el8"` (container in container). Run crab (`submit`/`status`/`resubmit`/`report`) inside the container too.
 
 ## Build
 
@@ -27,7 +30,7 @@ cmsenv
 scram b -j8
 ```
 
-**Build only on an el8 host** (lxplus8 or inside `cmssw-el8`): the release is `el8_amd64_gcc12` and grid/condor jobs run on el8. Building on el9 (scram warns "SCRAM architecture 'el8' on host with operating system 'el9'") links GLIBC ≥ 2.29 symbols and every crab job then fails with exit 8001 `PluginLibraryLoadError ... GLIBC_2.29 not found`. Check after building: `objdump -T ../lib/el8_amd64_gcc12/*TrackingAnalysis*.so | grep -o 'GLIBC_2\.[0-9]*' | sort -uV | tail -1` must be ≤ `GLIBC_2.28`.
+**Build only inside `cmssw-el8`**: the release is `el8_amd64_gcc12` and grid/condor jobs run on el8. Building on el9 (scram warns "SCRAM architecture 'el8' on host with operating system 'el9'") links GLIBC ≥ 2.29 symbols and every crab job then fails with exit 8001 `PluginLibraryLoadError ... GLIBC_2.29 not found`. Check after building: `objdump -T ../lib/el8_amd64_gcc12/*TrackingAnalysis*.so | grep -o 'GLIBC_2\.[0-9]*' | sort -uV | tail -1` must be ≤ `GLIBC_2.28`. The same holds for ACLiC (`build_cmssw/`): a macro library compiled on el9 cannot be loaded by the el8 jobs, and one linked on lxplus8 needs `libnss_sss.so.2`, which the container lacks (recompile it in the container).
 
 ## Running the EDAnalyzer
 
@@ -135,20 +138,21 @@ At the end of each session, update the "Last Session" section below.
 
 ### Last Session
 
-**Date:** 2026-11-23 to 11-28. Track-v20261122 crab production monitoring: 2022 + 2022EE + 2024 submitted on 11-22, failure resubmits, Pisa site blacklist rule, 2023 submitted on 11-28. Details in memory `project_release_branches.md`, `feedback_crab_blacklist_pisa.md`, `reference_crab_monitoring.md`.
+**Date:** 2026-12-01. Move from lxplus8 (shut down) to lxplus9 + `cmssw-el8`; crab check and resubmit; analysis chain started for the complete 2024 eras. Details in memory `feedback_build_on_el8.md`, `project_release_branches.md`.
 
 **What was done:**
-- **Progress:** 2022 + 2022EE 1904/1907 (3 resubmitted 11-28); 2024 7292/7485 (97 %, 171 resubmitted 11-28). All 4 FNAL-locality tasks (ZB 2024C/E/G, JetMET1 F) unstuck between 11-25 and 11-27 after priority recovered.
-- **Standing rule (user 11-23 "绕过pisa重交"):** resubmit any failed job with `crab resubmit --siteblacklist=T2_IT_Pisa`. Caveat: the global overflow (`HasBeenOverflowRouted`) ignores the resubmit blacklist for tasks whose data is on T1_IT_CNAF, and reruns the job at Pisa anyway. Known failure modes: Pisa 8021/8028 (CNAF `Operation expired`), Vanderbilt 60322 stageout (HTTP 403), FNAL 8028 (new 11-27, moderate rate), Nebraska 50664 (50 h wall-clock kill on ZeroBias 150-lumi jobs; plainly resubmitted per user, recovery with smaller jobs only if they are killed again).
-- **Priority monitoring:** `condor_status -pool cmsgwms-collector-global.cern.ch -any -constraint 'MyType=="Accounting"' -af Name NegotiatorName Priority ResourcesUsed`. 3 negotiators on vocms4100 (main, T1, US). Peak 11-24: main 25k, T1 28k, US 30k (all top-20 % worst). After ~900 jobs drained: main 4.4k, US 9.1k, T1 19k (11-28, main + US now below the analysis-user median).
-- **Submitted 2023 + 2023BPix on 11-28 after priority recovered (user: "交2023"):** 18 crab tasks delivered, 0 errors. UNITSPERJOB JetMET 100, ZeroBias 150. GT 130X_dataRun3_PromptAnalysis_v1 for all 2023 datasets. Breakdown: 2023C ZB 4, JetHT 8; 2023BPix D ZB 2, JetHT 4. Submit logs: `CMSSW_13_0_13/src/TrackingAnalysis/EDAnalyzers/crab/submit_2023{,BPix}_{ZeroBias,JetHT}.log`. `submitData.sh` restored to its pre-2023 state after the run.
+- **lxplus9:** tested native el9, `cmssw-el8` and the el9 release (tables in the memory). Decision: stay on the el8 releases inside `cmssw-el8`, condor on the host, condor jobs unchanged (`MY.WantOS = "el8"`). `fill_hists.py` (both samples) and `chain/chain.sh` (outside the repo) now run xrdfs, compile, hadd and the merge check in the container. The production libraries need no rebuild; the `fill_hists` libraries from lxplus8 were rebuilt in the container.
+- **Crab (09:54):** 11090/11627 finished: 2022 1905/1907, 2023 1750/2235, 2024 7435/7485. 72 failed 2023/2024 jobs (13 tasks) resubmitted from the container, Pisa blacklist only; the result is not checked yet. The 59 8028s were all at US sites (FNAL door `cmsdcadisk.fnal.gov:1095`, same jobs retried 5–14 times; the 3 files tested were readable from the European replicas).
+- **User decisions:** ZeroBias 2022C jobs 152/153 are never resubmitted again. 2024 eras that are complete (JetHT: JetMET0 and JetMET1) go to the analysis.
+- **2024 chains (lxplus932, `chain/launch_2024.sh`, logs `chain/<sample>/<period>.log`):** ZeroBias D, F, H, I and JetHT C, D, E, H, I, all with `crab report` processed = toProcess; entries added to `tuplelist.json` (not in git). 2024H passed steps 1–4 (merge validation, pull check). State 11:02: 2024H in step 5/7, the other 7 in step 1/7.
 
 **Open items for next session:**
-- Watch 2023 + remaining 2024 jobs. Resubmit failures with the Pisa blacklist (standing rule). Expect FNAL 8028 to continue, and possibly new Pisa failures (2023 data is on T1_IT_CNAF / KIT).
-- 2025 (CMSSW_15_0_15_patch4) still not submitted. User will say when; probably after 2023 is well under way, so T1 priority has room.
-- 2026 (CMSSW_16_0_7): don't touch until told.
-- Once a period is done: `crab report` → recovery of notFinishedLumis (if any; ask first) → tuplelist entries for Track-v20261122 → analysis chain.
-- Not yet decided: delete the JetHT tuplelist key `2022_22Sep` (dead paths) and the EOS dirs `JetHT/{json,hists}/2022_22Sep` (old results).
-- chain.sh `check_fill_step` does not check output file sizes (an EOS loss on 11-25 passed the check). A size check or ROOT-open check would catch it (not changed, ask first).
-- `plot_common.cc` may need lumi labels for JetHT 2022F/G before running the draw_* scripts.
+- Check the 9 chains (all steps DONE?), then delete `/tmp/kakang/krb5cc_chain` on lxplus932 (ticket valid until 12-02 10:28).
+- Check the resubmitted jobs. Incomplete 2024: ZeroBias C (300 lumis missing), E (450), G; JetHT F (JetMET1 2200), G. 2023: JetMET0 C and JetMET1 D mostly idle (404 jobs, cause not known).
+- JetHT 2024C: JetMET0 has about 600 lumis fewer than JetMET1 (23677 vs 24288) in the task input; cause not checked.
+- `plot_common.cc` needs lumi labels for the 2024 eras and JetHT 2022F/G before the draw_* scripts.
+- 2025 (CMSSW_15_0_15_patch4) still not submitted, 2026 (CMSSW_16_0_7): don't touch; user will say when.
+- Standing rule: resubmit failures with `crab resubmit --siteblacklist=T2_IT_Pisa` (overflow may ignore it); blacklisting US sites was offered, not chosen.
+- Not yet decided: JetHT tuplelist key `2022_22Sep` (dead paths) and the EOS dirs `JetHT/{json,hists}/2022_22Sep`; chain.sh `check_fill_step` output size check.
+- `zb_chain.sh` (old, unused) still has the lxplus8 cmsenv.
 - From before: d0 vs η plateau at |η| 1.0–1.3, dz vs η bump at η = 0, pv_res DSCB n ≥ 0.5, old plot scripts assume 50 pT bins, pv_NTracks ≥ 20 cut, beam-spot cross-check, legacy MC scripts.
