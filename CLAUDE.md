@@ -7,7 +7,7 @@ Branch `CMSSW_15_0_2`: ntuple production (EDAnalyzer + crab) for the CMS IP/PV r
 - Keep `EDAnalyzers/` identical to `master` except for changes the release forces, so analyzer fixes on `master` can be cherry-picked. Release-specific changes so far: none.
 - The offline PV configuration (`offlinePrimaryVertices`) of this release is identical to 13_0_13 / 15_0_16, so `residuals_cfi.py` / `VertexReProducer` need no change.
 
-## Setup and build (el8 host only: lxplus8 or `cmssw-el8`)
+## Setup and build (inside `cmssw-el8` only; crab runs there too, no condor in the container)
 
 ```bash
 source /cvmfs/cms.cern.ch/cmsset_default.sh
