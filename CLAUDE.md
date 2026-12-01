@@ -8,7 +8,7 @@ Branch `CMSSW_13_0_13`: ntuple production (EDAnalyzer + crab) for the CMS IP/PV 
   - `test/residuals.py`, `test/residuals_condor_group.py`: `options.SkipEvent` instead of `TryToContinue` (not known in 13_0).
 - The offline PV configuration (`offlinePrimaryVertices`) of 13_0_13 is identical to 15_0_16, so `residuals_cfi.py` / `VertexReProducer` need no change.
 
-## Setup and build (el8 host only: lxplus8 or `cmssw-el8`)
+## Setup and build (inside `cmssw-el8` only; crab runs there too, no condor in the container)
 
 ```bash
 source /cvmfs/cms.cern.ch/cmsset_default.sh
