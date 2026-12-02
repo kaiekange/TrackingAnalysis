@@ -138,25 +138,40 @@ At the end of each session, update the "Last Session" section below.
 
 ### Last Session
 
-**Date:** 2026-12-01. Move from lxplus8 (shut down) to lxplus9 + `cmssw-el8`; crab check and resubmit; analysis chain started for the complete 2024 eras. Details in memory `feedback_build_on_el8.md`, `project_release_branches.md`.
+**Date:** 2026-12-02. ZeroBias analysis for all eras 2022C–2024I; era comparison 2022–2024; search for the causes of the era-to-era improvements. Details in memory `project_era_comparison.md` and `project_release_branches.md`.
 
 **What was done:**
-- **lxplus9:** tested native el9, `cmssw-el8` and the el9 release (tables in the memory). Decision: stay on the el8 releases inside `cmssw-el8`, condor on the host, condor jobs unchanged (`MY.WantOS = "el8"`). `fill_hists.py` (both samples) and `chain/chain.sh` (outside the repo) now run xrdfs, compile, hadd and the merge check in the container. The production libraries need no rebuild; the `fill_hists` libraries from lxplus8 were rebuilt in the container.
-- **Crab (09:54):** 11090/11627 finished: 2022 1905/1907, 2023 1750/2235, 2024 7435/7485. 72 failed 2023/2024 jobs (13 tasks) resubmitted from the container, Pisa blacklist only (result: see open items). The 59 8028s were all at US sites (FNAL door `cmsdcadisk.fnal.gov:1095`, same jobs retried 5–14 times; the 3 files tested were readable from the European replicas).
-- **User decisions:** ZeroBias 2022C jobs 152/153 are never resubmitted again. 2024 eras that are complete (JetHT: JetMET0 and JetMET1) go to the analysis.
-- **2024 chains: all 9 complete (14:57).** ZeroBias D, F, H, I and JetHT C, D, E, H, I (`crab report` processed = toProcess; entries in `tuplelist.json`, not in git). The chains were killed at 11:03 by a logout (`KillUserProcesses=yes`) and resumed at 11:50 as user systemd unit `ipres2024` (`chain/resume_2024.sh`). JetHT 2024I: the chain stopped at 49/50 in step 7 (job 42: `basic_filebuf::underflow ... Input/output error` in both attempts; the log ends before the fits), so job 42 was resubmitted alone (cluster 20359920) and 2024I now has 50/50 jsons and logs; `chain/JetHT/2024I.log` still ends with FAILED.
-- **Result checks:** merge validations OK, pv_res pulls 0.98–1.17, ungrouped fits all > 0 and within 2.2 % of the counted half-width, 0–4 points per sample without error (as in 2022). JetHT 2024C `d0_pt_eta0` bin 2 has covqual 0 (no error, value within 1 % of 3g and counted).
-- **2024 H/I worse than D** in `pt_alleta` bin 10 (2.0–2.1 GeV), both samples: d0 18–20 %, dz 15–18 %. Same global tag and MINIv6 campaign; cause unknown. Era comparison (DSCB, PV error removed, median vs pT over all |η|, `compare_eras.py`, figures `<sample>/test_figures/compare_eras_2024`): JetHT relative to C, d0/dz: D +1.7/+1.6, E +4.0/+3.7, H +25.1/+22.0, I +24.4/+20.9 %; ZeroBias relative to D (C not complete): F +7.7/+9.3, H +22.4/+21.2, I +21.1/+19.2 %. 2024 luminosities (user, golden JSON, fb⁻¹): B 0.13, C 7.26, D 7.98, E 11.42, F 28.04, G 38.07, H 5.49, I 11.56.
+- **ZeroBias, all 14 periods done.** Chains run for 2023C, 2023D, 2024C, 2024E and 2024G (user: start ZeroBias before crab is complete; JetHT waits). Checks: pulls 0.96–1.16, all fits > 0, fit vs counted within 1.8 %. 2023C used 368/372 crab jobs' files and 2024G 612/615: rerun both when crab is complete. The chains were killed by an ssh logout and resumed by step list. Lingering stays off.
+- **Era comparison.** `compare_eras.py` now draws one panel column per year (2022 | 2023 | 2024), with shared y scales and ratios to the first era (2022C). Figures: `<sample>/test_figures/compare_eras_{2022,2023,2024,all}`.
+- **Width vs run 2022–2024 in one figure.** Clean tracks, `ZeroBias/test_figures/2022to2024_vs_run/plot_vs_run.py`. It shows the pixel IOVs and, on the right axis, the BPix L1 bias taken from the template titles.
+- **Era improvements** (later era better; `anomaly_scan_20261202/era_steps.py`), the same in both samples:
+  - 2022D→E −4…−15 %
+  - 2022F→G −1…−5 %, central only
+  - 2022G→2023C −3…−12 %
+  - 2023D→2024C −1…−8 %
+  - 2024H→I −1…−5 %
+- **Cause search** (`anomaly_scan_20261202/causes/`):
+  - Pileup is ruled out.
+  - H→I is a hit-content effect: L1 fraction 0.80 → 0.85; clean tracks do not improve.
+  - The other steps come with recalibration, YETS/LHC stops, or the ReReco/prompt switch.
+  - Pixel template headers: the L1 bias is 150 V through 2022C/D, where the width rises despite template updates. Then 300 V (E), 350 V (361514), 425 V (G), 475 V (2023, 369698), 525 V and 575 V (2024).
+  - Agreed with the user: bias and template update cannot be separated from these data. The bias comes from the templates. Counterexamples: 357883 drops without a bias change; 2023/2024 bias raises give no drop.
+- `chain/vsrun/fill_vs_run2.py` (outside the repo) fills all/L1/clean/noL1 × central/forward/low-pT histograms plus d0/dz mean vs φ. Running on condor (cluster 20368571, 72 jobs, output `2022to2024_vs_run/chunks2/`).
 
 **Open items for next session:**
-- 2024 H/I vs D (details in memory `project_era_comparison.md`): C/D/E are ReReco, F–I PromptReco. H worse than I by 1–3 % at low pT/forward mostly from missing BPix L1 hits (H 80 %, I 85 %, D 91 %; ZeroBias, 3 files per era); H/I +20 % vs D remains for tracks with L1, cause not found.
-- **2022 width vs run (ZeroBias, clean tracks, 3–5 GeV, |η| < 0.8):** C 26.6→30.6 µm and D 31.3→34.8 keep rising, E flat 29–30, F 30.8→37.4 then 33.7 after 361512–361569, G 33–34; pixel IOVs (template + GenError + LA) in 2022: 356478, 357538, 357883, 358156 (prompt), 358704, 359014 (prompt), 360178, 361514, 362520. Correction to earlier notes: F/G (prompt GT) have the SAME pixel payloads as the ReReco GT. 2022 F worse than G by 1–3 % centrally and at high pT (age of the conditions), G worse at low pT/forward (more L1 loss). Open: why the width rises through C/D although the conditions are updated; next idea: d0 mean vs φ (condor, not submitted; ask). Figures and scripts: `ZeroBias/test_figures/2022CDEFG_vs_run` and `2022EFG_width_vs_run` on EOS.
-- vs φ: not drawn for now in either sample (user 2026-12-01, wait). Adding it to ZeroBias needs code changes and reruns (chain steps 1 5 6 7); plan in memory `project_release_branches.md`, nothing changed yet.
-- Crab 12-01 15:20: 2022 1905/1907, 2023 1792/2235, 2024 7436/7485; no further complete era. JetMET0 2023D v2 job 16 (8028, Wisconsin) resubmitted. 36 of the resubmitted 2024 jobs run again, all at US sites (26 of them with 12–15 retries): likely to fail with 8028 again. Remaining 2024: ZeroBias C (2 jobs, job 68 was killed at 50 h once), E (3), G (13); JetHT F (JetMET1 22), G (JetMET1 9 idle). 2023: 365 idle, of which 362 never started (JetMET1 D v1 216, JetMET0 C v4 114, C v2 32); data is on disk at KIT, CNAF, DESY, Bari (D v1), KIT, CCIN2P3, DESY, Bari (C v2) and DESY, London (C v4); cause of the wait unknown.
-- JetHT 2024C: JetMET0 has about 600 lumis fewer than JetMET1 (23677 vs 24288) in the task input; cause not checked.
-- `plot_common.cc` needs lumi labels for the 2024 eras and JetHT 2022F/G before the draw_* scripts.
-- 2025 (CMSSW_15_0_15_patch4) still not submitted, 2026 (CMSSW_16_0_7): don't touch; user will say when.
-- Standing rule: resubmit failures with `crab resubmit --siteblacklist=T2_IT_Pisa` (overflow may ignore it); since 2026-12-01 (user) also blacklist the US sites (`T1_US_FNAL`, `T2_US_*`) on every further resubmit.
-- Not yet decided: JetHT tuplelist key `2022_22Sep` (dead paths) and the EOS dirs `JetHT/{json,hists}/2022_22Sep`; chain.sh `check_fill_step` output size check.
-- `zb_chain.sh` (old, unused) still has the lxplus8 cmsenv.
-- From before: d0 vs η plateau at |η| 1.0–1.3, dz vs η bump at η = 0, pv_res DSCB n ≥ 0.5, old plot scripts assume 50 pT bins, pv_NTracks ≥ 20 cut, beam-spot cross-check, legacy MC scripts.
+- When cluster 20368571 is done:
+  - run `plot_vs_run2.py` with `ulimit -v 4000000`;
+  - show the user the no-cut width vs run (user wants to look at it first);
+  - noL1 vs L1 across 356478/357883/361514;
+  - mean vs φ per IOV period;
+  - forward tables (η+/η−, clean vs all).
+- Real L1 HV history (DCS / Tracker DPG) is needed to separate bias from template; not accessible here.
+- JetHT 2023 and 2024F/G: wait for crab.
+- Lumi labels in `plot_common.cc` (2022D–G and 2023 lumis unknown).
+- Crab 12-02: 2022 1905/1907 (ZB C 152/153 never resubmitted), 2023 1909/2235, 2024 7453/7485. Resubmit with Pisa + US blacklisted.
+- 2025/2026: wait for the user.
+- Rules added 2026-12-02:
+  - never run `condor_history`;
+  - interactive python ≤ 4 GB (an earlier script took 30 GiB);
+  - linger always off.
+- Older open items as before: 2022 width rise inside C/D, the JetHT `2022_22Sep` leftovers, `zb_chain.sh` with the lxplus8 cmsenv, vs-φ categories (on hold).

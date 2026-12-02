@@ -2,6 +2,7 @@
 era / first era: one figure per |eta| slice (vs pT) and per pT range (vs eta, vs phi where present), measured and
 with the PV error removed (convolution fit). Error bars: the stored statistical errors (none where not valid).
 Prints the median era / first era - 1 per category.
+Eras of several years: one panel column per year, same y scales, ratios still to the first era.
 Usage (cmsenv): python3 compare_eras.py <JetHT|ZeroBias> <model: dscb|3g> <outdir> <era1[:lumi]> <era2[:lumi]> ..."""
 import sys, os, glob, json, numpy as np
 import matplotlib; matplotlib.use("Agg")
@@ -33,6 +34,10 @@ M = "_3g" if model == "3g" else ""
 QUANT = (("meas", M, "measured"), ("conv", M + "_conv", "PV error removed"))
 VL = {"d0": r"$d_{xy}$", "dz": r"$d_{z}$"}
 COL = ["black", "tab:red", "tab:blue", "tab:green", "tab:orange", "tab:purple", "tab:brown"]
+# eras of several years: one panel column per year (same y scales), all ratios to the first era
+PANELS = [[e for e in ERAS if e[:4] == y] for y in sorted({e[:4] for e in ERAS})]
+if max(len(p) for p in PANELS) > len(COL):
+    sys.exit(f"[ERROR] more than {len(COL)} eras in one year, only {len(COL)} colors")
 RANGES = [("lopt", "0.1 < $p_T$ < 1 GeV"), ("hipt", "1 < $p_T$ < 3 GeV"), ("ulpt", "3 < $p_T$ < 10 GeV"),
           ("vhpt", "10 < $p_T$ < 15 GeV")]
 XL = {"pt": r"Track $p_T$ [GeV]", "eta": r"Track $\eta$", "phi": r"Track $\phi$"}
@@ -57,30 +62,37 @@ def series(era, var, cat, sfx, xkey):
 def figure(var, xkey, cat, title, name):
     if not len(series(REF, var, cat, "", xkey)[0]):
         return
+    n = len(PANELS)
     for q, sfx, qlab in QUANT:
-        fig, (ax, rx) = plt.subplots(2, 1, figsize=(8.5, 9), sharex=True,
-                                     gridspec_kw={"height_ratios": [3, 1.2], "hspace": 0.05})
+        fig, axs = plt.subplots(2, n, figsize=(8.5 if n == 1 else 7 * n, 9), sharex=True, sharey="row", squeeze=False,
+                                gridspec_kw={"height_ratios": [3, 1.2], "hspace": 0.05, "wspace": 0.05})
         x, y0, e0 = series(REF, var, cat, sfx, xkey)
         ymax, rats = 0, []
-        for era, col in zip(ERAS, COL):
-            _, y, e = series(era, var, cat, sfx, xkey)
-            lab = era + (f" ({LUMI[era]:g} fb$^{{-1}}$)" if LUMI[era] else "")
-            ax.errorbar(x, y, yerr=e, fmt="o", ms=4, color=col, label=lab)
-            ymax = max(ymax, np.nanmax(y))
-            if era != REF:
-                r = y / y0
-                re = np.where((e > 0) & (e0 > 0), r * np.sqrt((e / y) ** 2 + (e0 / y0) ** 2), 0)
-                rx.errorbar(x, r, yerr=re, fmt="o", ms=3, color=col)
-                rats.append(r)
-        ax.set_ylim(0, ymax * 1.4)
-        ax.set_ylabel(f"{VL[var]} resolution, {qlab} [$\\mu$m]", fontsize=20)
-        ax.legend(title=f"{EVT}, {title}", fontsize=13, title_fontsize=14, ncol=2, loc="upper right")
-        hep.cms.label(label="Preliminary", data=True, ax=ax, rlabel="(13.6 TeV)")
+        for j, eras in enumerate(PANELS):
+            ax, rx = axs[0, j], axs[1, j]
+            for era, col in zip(eras, COL):
+                _, y, e = series(era, var, cat, sfx, xkey)
+                lab = era + (f" ({LUMI[era]:g} fb$^{{-1}}$)" if LUMI[era] else "")
+                ax.errorbar(x, y, yerr=e, fmt="o", ms=4, color=col, label=lab)
+                ymax = max(ymax, np.nanmax(y))
+                if era != REF:
+                    r = y / y0
+                    re = np.where((e > 0) & (e0 > 0), r * np.sqrt((e / y) ** 2 + (e0 / y0) ** 2), 0)
+                    rx.errorbar(x, r, yerr=re, fmt="o", ms=3, color=col)
+                    rats.append(r)
+            ax.legend(title=f"{EVT}, {title}", fontsize=13, title_fontsize=14, ncol=2, loc="upper right")
+            rx.axhline(1, color="black", lw=1)
+            rx.set_xlabel(XL[xkey])
+        ax0, rx0 = axs[0, 0], axs[1, 0]
+        ax0.set_ylim(0, ymax * 1.4)
+        ax0.set_ylabel(f"{VL[var]} resolution, {qlab} [$\\mu$m]", fontsize=20)
+        hep.cms.label(label="Preliminary", data=True, ax=ax0, rlabel="(13.6 TeV)" if n == 1 else "")
+        if n > 1:
+            hep.cms.lumitext("(13.6 TeV)", ax=axs[0, -1])
         a = np.concatenate(rats); a = a[np.isfinite(a)]
-        rx.axhline(1, color="black", lw=1)
-        rx.set_ylim(min(np.percentile(a, 1), 1) - 0.02, max(np.percentile(a, 99), 1) + 0.02)
-        rx.set_ylabel(f"era / {REF}", fontsize=20); rx.set_xlabel(XL[xkey])
-        fig.align_ylabels([ax, rx])
+        rx0.set_ylim(min(np.percentile(a, 1), 1) - 0.02, max(np.percentile(a, 99), 1) + 0.02)
+        rx0.set_ylabel(f"era / {REF}", fontsize=20)
+        fig.align_ylabels([ax0, rx0])
         fig.savefig(f"{outdir}/{name}_{var}_{q}_{model}.png", dpi=100, bbox_inches="tight")
         plt.close(fig)
 
