@@ -23,11 +23,17 @@ prodv="/store/user/kakang/Run3TrackingAnalysis/Ntuple/${ver}"
 pver="0"
 EVENTSCALE=0
 EVENTMODULO=0
-UNITSPERJOB=150  # lumis per job; ~100 for JetMET, ~150 for ZeroBias at EventScale=0
+# lumis per job at EventScale=0, sized for a median of ~3-6 h (2025 ZeroBias has 1.4-2x the events/lumi of 2024)
+case "${SAMPLETYPE}" in
+    ZeroBias) UNITSPERJOB=25 ;;
+    JetHT) UNITSPERJOB=50 ;;
+esac
+DRYRUN="${DRYRUN:-0}"  # DRYRUN=1 bash submitData.sh: crab submit --dryrun, then crab proceed -d <dir>
 
 datasets=()
 globaltags=()
-while read -r name gt; do
+whitelists=()
+while read -r name gt wl; do
   if [[ -z ${name} || ${name:0:1} == '#' ]]; then
     continue
   fi
@@ -37,6 +43,7 @@ while read -r name gt; do
   fi
   datasets+=("$name")
   globaltags+=("$gt")
+  whitelists+=("$wl")
 done < "$datasetlist"
 
 for i in "${!datasets[@]}"; do
@@ -69,7 +76,15 @@ for i in "${!datasets[@]}"; do
         | sed "s|UNITSPERJOB|${UNITSPERJOB}|g" \
         > "crabConfig.py"
 
-    # crab submit -c crabConfig.py --dryrun
-    crab submit -c crabConfig.py
+    # optional 3rd column of the dataset list: site whitelist (comma separated)
+    if [[ -n ${whitelists[i]} ]]; then
+        echo "config.Site.whitelist = ['${whitelists[i]//,/\',\'}']" >> crabConfig.py
+    fi
+
+    if [[ ${DRYRUN} == 1 ]]; then
+        crab submit -c crabConfig.py --dryrun
+    else
+        crab submit -c crabConfig.py
+    fi
 
 done

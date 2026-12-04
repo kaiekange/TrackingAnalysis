@@ -10,7 +10,7 @@ config.JobType.pluginName = 'Analysis'
 config.JobType.pyCfgParams = ['RunOnData=True', 'GlobalTag=GLOBALTAG', 'EventScale=EVENTSCALE', 'EventModulo=EVENTMODULO', 'SampleType=SAMPLETYPE']
 config.JobType.allowUndistributedCMSSW = True
 #config.JobType.maxMemoryMB = 4000
-config.JobType.maxJobRuntimeMin = 3000 # min
+config.JobType.maxJobRuntimeMin = 1440 # min; most sites give glideins of at most 48 h, a 3000 min request never matches there
 
 config.section_('Data')
 config.Data.splitting='LumiBased'

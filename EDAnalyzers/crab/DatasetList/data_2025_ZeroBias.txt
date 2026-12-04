@@ -1,8 +1,8 @@
-# dataset  globaltag (CMSSW_15_0_15_patch4)
-/ZeroBias/Run2025C-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1
-/ZeroBias/Run2025C-PromptReco-v2/MINIAOD 150X_dataRun3_Prompt_v1
-/ZeroBias/Run2025D-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1
-/ZeroBias/Run2025E-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1
-/ZeroBias/Run2025F-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1
-/ZeroBias/Run2025F-PromptReco-v2/MINIAOD 150X_dataRun3_Prompt_v1
-/ZeroBias/Run2025G-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1
+# dataset  globaltag (CMSSW_15_0_15_patch4)  whitelist (all sites with a DISK replica except T2_IT_Pisa, DAS 2026-12-04)
+/ZeroBias/Run2025C-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1 T1_IT_CNAF,T1_US_FNAL
+/ZeroBias/Run2025C-PromptReco-v2/MINIAOD 150X_dataRun3_Prompt_v1 T2_US_MIT,T2_CH_CERN
+/ZeroBias/Run2025D-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1 T2_US_Purdue,T2_UK_London_IC,T2_US_Wisconsin,T2_CH_CERN,T1_US_FNAL,T1_FR_CCIN2P3,T2_US_Nebraska
+/ZeroBias/Run2025E-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1 T2_ES_CIEMAT,T1_US_FNAL
+/ZeroBias/Run2025F-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1 T2_US_UCSD,T2_CH_CERN
+/ZeroBias/Run2025F-PromptReco-v2/MINIAOD 150X_dataRun3_Prompt_v1 T2_BE_UCL,T2_CH_CERN,T2_US_Caltech,T2_US_Purdue,T2_US_Wisconsin
+/ZeroBias/Run2025G-PromptReco-v1/MINIAOD 150X_dataRun3_Prompt_v1 T2_US_Nebraska,T1_RU_JINR,T2_US_Purdue,T1_US_FNAL,T2_CH_CERN,T2_US_Caltech

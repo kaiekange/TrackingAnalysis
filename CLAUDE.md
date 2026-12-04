@@ -19,9 +19,12 @@ objdump -T ../lib/el8_amd64_gcc12/*TrackingAnalysis*.so | grep -o 'GLIBC_2\.[0-9
 
 ## Crab production
 
-From `EDAnalyzers/crab/` after `cmsenv` in this area (crab ships the current release): set `SAMPLETYPE` and `YEAR` in `submitData.sh`, adjust `UNITSPERJOB` (~100 JetMET, ~150 ZeroBias), then `bash submitData.sh`.
+From `EDAnalyzers/crab/` after `cmsenv` in this area (crab ships the current release): set `SAMPLETYPE` and `YEAR` in `submitData.sh`, then `DRYRUN=1 bash submitData.sh` (checks the splitting and runs a short local test) and `crab proceed -d <dir>` per task, or `bash submitData.sh` to submit directly.
 
-- Dataset lists `DatasetList/data_<YEAR>_<SAMPLETYPE>.txt` (force-added): `<dataset> <globaltag>` per line; the global tag is per dataset.
+- `UNITSPERJOB` is set per sample in `submitData.sh`: 25 lumis for ZeroBias, 50 for JetHT. 2025 ZeroBias has 1.4–2x the events/lumi of 2024; at 0.18 s/event (2024) a ZeroBias job takes about 4–8 h.
+- `maxJobRuntimeMin = 1440` in the template. Most sites give glideins of at most 48 h, so a request of 3000 min (crab really asks for 50 h) never matches there: jobs whose data sit only at such sites stay idle forever (2023 JetHT, 2026-12).
+- The dryrun runtime estimate is useless: its local test runs 11 events and the first event (15–25 s) dominates the average. Use the event count and the measured time per event of earlier jobs instead.
+- Dataset lists `DatasetList/data_<YEAR>_<SAMPLETYPE>.txt` (force-added): `<dataset> <globaltag> [whitelist]` per line; the global tag is per dataset. The optional 3rd column is a comma-separated site whitelist. For 2025 ZeroBias it holds every site with a DISK replica of the dataset (DAS, 2026-12-04) except T2_IT_Pisa: jobs then read locally, and remote reads through overflow were the main cause of read failures (8021/8028) in 2026-11.
 - Version tag `Track-v20261122`, output `/store/user/kakang/Run3TrackingAnalysis/Ntuple/Track-v20261122/<PD>/<era>/` on T2_BE_IIHE.
 
 | Period | Datasets (PromptReco MINIAOD, reco releases 15_0_6_patch1 … 15_0_15_patch4) | Global tag |
