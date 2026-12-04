@@ -138,40 +138,25 @@ At the end of each session, update the "Last Session" section below.
 
 ### Last Session
 
-**Date:** 2026-12-02. ZeroBias analysis for all eras 2022C–2024I; era comparison 2022–2024; search for the causes of the era-to-era improvements. Details in memory `project_era_comparison.md` and `project_release_branches.md`.
+**Date:** 2026-12-04. Crab production: cause of the stall since 12-01, JetHT 2023 recovery, ZeroBias 2025 submitted. Details in memory `project_release_branches.md`.
 
 **What was done:**
-- **ZeroBias, all 14 periods done.** Chains run for 2023C, 2023D, 2024C, 2024E and 2024G (user: start ZeroBias before crab is complete; JetHT waits). Checks: pulls 0.96–1.16, all fits > 0, fit vs counted within 1.8 %. 2023C used 368/372 crab jobs' files and 2024G 612/615: rerun both when crab is complete. The chains were killed by an ssh logout and resumed by step list. Lingering stays off.
-- **Era comparison.** `compare_eras.py` now draws one panel column per year (2022 | 2023 | 2024), with shared y scales and ratios to the first era (2022C). Figures: `<sample>/test_figures/compare_eras_{2022,2023,2024,all}`.
-- **Width vs run 2022–2024 in one figure.** Clean tracks, `ZeroBias/test_figures/2022to2024_vs_run/plot_vs_run.py`. It shows the pixel IOVs and, on the right axis, the BPix L1 bias taken from the template titles.
-- **Era improvements** (later era better; `anomaly_scan_20261202/era_steps.py`), the same in both samples:
-  - 2022D→E −4…−15 %
-  - 2022F→G −1…−5 %, central only
-  - 2022G→2023C −3…−12 %
-  - 2023D→2024C −1…−8 %
-  - 2024H→I −1…−5 %
-- **Cause search** (`anomaly_scan_20261202/causes/`):
-  - Pileup is ruled out.
-  - H→I is a hit-content effect: L1 fraction 0.80 → 0.85; clean tracks do not improve.
-  - The other steps come with recalibration, YETS/LHC stops, or the ReReco/prompt switch.
-  - Pixel template headers: the L1 bias is 150 V through 2022C/D, where the width rises despite template updates. Then 300 V (E), 350 V (361514), 425 V (G), 475 V (2023, 369698), 525 V and 575 V (2024).
-  - Agreed with the user: bias and template update cannot be separated from these data. The bias comes from the templates. Counterexamples: 357883 drops without a bias change; 2023/2024 bias raises give no drop.
-- `chain/vsrun/fill_vs_run2.py` (outside the repo) fills all/L1/clean/noL1 × central/forward/low-pT histograms plus d0/dz mean vs φ. Running on condor (cluster 20368571, 72 jobs, output `2022to2024_vs_run/chunks2/`).
+- **Stall since 2026-12-01: the user's grid certificate had expired.** After each crab schedd's restart (12-01 16 UTC to 12-02 10 UTC), ASO stopped submitting transfers. The postjobs show "Got statuses: new, new" for 24 h and then exit 60317, and the jobs were retried until failed. The status_cache froze at the same time. FTS (`curl --cert` on fts4-cms) showed earlier transfers to IIHE as FINISHED, and `crab checkwrite` works. The new certificate is valid to 2027-12-17.
+  - With a frozen status, `crab resubmit` refuses jobs that the cache does not show as failed. `crab recover` kills the task first and then needs all jobs terminal in the cache, so neither works. The real state is in the webdir `RunJobs.dag.dagman.out` (`curl -r -60000`).
+- **Idle jobs explained.** The template's `maxJobRuntimeMin = 3000` makes crab really request 50 h, but DESY, Bari, IC, CCIN2P3 and Legnaro glideins live at most 48 h. Jobs whose data sit only there never start (JetMET1 2023D v1: 216 jobs idle for 6 days).
+- **JetHT 2023 recovery** (branch CMSSW_13_0_13, see its CLAUDE.md): the 4 running tasks were killed. 7 recovery tasks `*_rec1` were submitted at 14:18 with mask = notFinished (31756 lumis), 50 lumis/job, 1440 min and site whitelists. Verified: jobs run only at whitelisted sites, and transfers to IIHE work again (first files 15:10).
+- Not patched (user): JetHT 2024F/G (98.6 % / 99.5 %) and ZeroBias 2022C/2023C/2024G (ZeroBias needs no more crab work).
+- **2025** (branch CMSSW_15_0_15_patch4, see its CLAUDE.md):
+  - `maxJobRuntimeMin` 1440; `UNITSPERJOB` 25 for ZeroBias and 50 for JetHT; optional whitelist column; `DRYRUN=1`.
+  - US sites are allowed for 2025 (user); Pisa is excluded.
+  - ZeroBias 2025 C–G: dryrun (10427 jobs, 260516 lumis), then `crab proceed` at about 16:50. The dryrun's runtime estimate is not usable (11 events, dominated by the first event).
+- User priority readable again (Accounting ads): 2256 on the main negotiator, rank 9/78 among active analysis users.
 
 **Open items for next session:**
-- When cluster 20368571 is done:
-  - run `plot_vs_run2.py` with `ulimit -v 4000000`;
-  - show the user the no-cut width vs run (user wants to look at it first);
-  - noL1 vs L1 across 356478/357883/361514;
-  - mean vs φ per IOV period;
-  - forward tables (η+/η−, clean vs all).
-- Real L1 HV history (DCS / Tracker DPG) is needed to separate bias from template; not accessible here.
-- JetHT 2023 and 2024F/G: wait for crab.
-- Lumi labels in `plot_common.cc` (2022D–G and 2023 lumis unknown).
-- Crab 12-02: 2022 1905/1907 (ZB C 152/153 never resubmitted), 2023 1909/2235, 2024 7453/7485. Resubmit with Pisa + US blacklisted.
-- 2025/2026: wait for the user.
-- Rules added 2026-12-02:
-  - never run `condor_history`;
-  - interactive python ≤ 4 GB (an earlier script took 30 GiB);
-  - linger always off.
-- Older open items as before: 2022 width rise inside C/D, the JetHT `2022_22Sep` leftovers, `zb_chain.sh` with the lxplus8 cmsenv, vs-φ categories (on hold).
+- JetHT 2023 recovery: when done, check `crab report` (processed = mask), then add the 7 new timestamp dirs (261204_131756 … 261204_131825, list in memory) to the JetHT `tuplelist.json` for 2023, then run the JetHT 2023 chains.
+- ZeroBias 2025: watch the runtimes (resubmit with `--maxjobruntime` if needed) and the transfers. T2_CH_CERN had no glideins on 12-04.
+- JetHT 2025: submit only when the user says so. Before that, add the whitelist column to `data_2025_JetHT.txt`.
+- The proxy at `/afs/cern.ch/user/k/kakang/tmp/x509up_u158898` expires 2026-12-10 14:56 CET. The user will renew it; afterwards run one `crab status` per running task.
+- Not decided: rerun of the ZeroBias 2023C/2024G chains on the incomplete files.
+- Carried over from 2026-12-02: the vs-run follow-ups of condor cluster 20368571 (`plot_vs_run2.py` with `ulimit -v 4000000`, the no-cut width vs run for the user, noL1 vs L1, mean vs φ per IOV, forward tables); the real L1 HV history; lumi labels in `plot_common.cc`; 2022 width rise inside C/D; JetHT `2022_22Sep` leftovers; vs-φ categories (on hold).
+- Standing rules: never run `condor_history`; interactive python ≤ 4 GB; linger always off.
