@@ -138,25 +138,26 @@ At the end of each session, update the "Last Session" section below.
 
 ### Last Session
 
-**Date:** 2026-12-04. Crab production: cause of the stall since 12-01, JetHT 2023 recovery, ZeroBias 2025 submitted. Details in memory `project_release_branches.md`.
+**Date:** 2026-12-06. JetHT 2023 complete and analysed; ZeroBias 2025 crab done (10 jobs resubmitted); JetHT 2025 submitted. Details in memory `project_release_branches.md`.
 
 **What was done:**
-- **Stall since 2026-12-01: the user's grid certificate had expired.** After each crab schedd's restart (12-01 16 UTC to 12-02 10 UTC), ASO stopped submitting transfers. The postjobs show "Got statuses: new, new" for 24 h and then exit 60317, and the jobs were retried until failed. The status_cache froze at the same time. FTS (`curl --cert` on fts4-cms) showed earlier transfers to IIHE as FINISHED, and `crab checkwrite` works. The new certificate is valid to 2027-12-17.
-  - With a frozen status, `crab resubmit` refuses jobs that the cache does not show as failed. `crab recover` kills the task first and then needs all jobs terminal in the cache, so neither works. The real state is in the webdir `RunJobs.dag.dagman.out` (`curl -r -60000`).
-- **Idle jobs explained.** The template's `maxJobRuntimeMin = 3000` makes crab really request 50 h, but DESY, Bari, IC, CCIN2P3 and Legnaro glideins live at most 48 h. Jobs whose data sit only there never start (JetMET1 2023D v1: 216 jobs idle for 6 days).
-- **JetHT 2023 recovery** (branch CMSSW_13_0_13, see its CLAUDE.md): the 4 running tasks were killed. 7 recovery tasks `*_rec1` were submitted at 14:18 with mask = notFinished (31756 lumis), 50 lumis/job, 1440 min and site whitelists. Verified: jobs run only at whitelisted sites, and transfers to IIHE work again (first files 15:10).
-- Not patched (user): JetHT 2024F/G (98.6 % / 99.5 %) and ZeroBias 2022C/2023C/2024G (ZeroBias needs no more crab work).
-- **2025** (branch CMSSW_15_0_15_patch4, see its CLAUDE.md):
-  - `maxJobRuntimeMin` 1440; `UNITSPERJOB` 25 for ZeroBias and 50 for JetHT; optional whitelist column; `DRYRUN=1`.
-  - US sites are allowed for 2025 (user); Pisa is excluded.
-  - ZeroBias 2025 C–G: dryrun (10427 jobs, 260516 lumis), then `crab proceed` at about 16:50. The dryrun's runtime estimate is not usable (11 events, dominated by the first event).
-- User priority readable again (Accounting ads): 2256 on the main negotiator, rank 9/78 among active analysis users.
+- **JetHT 2023 crab complete.** The 7 `_rec1` recovery tasks finished 638/638 jobs; `crab report` processed = mask (31756 lumis), and the IIHE file counts equal the job counts.
+  - `JetHT/tuplelist.json` (not in git) has new keys `2023C` (12 paths, 1216 files) and `2023D` (7 paths, 778 files): the original `261128_*` dirs plus the `_rec1` dirs. No file in the original dirs is newer than 12-02 09:02, so there are no duplicates.
+- **JetHT 2023C/2023D chains DONE** (`chain/launch_jetht23_1206.sh`, systemd-run on lxplus982): every step 100 % of the jobs; pulls 1.01–1.09 (C), 1.05–1.14 (D).
+- **ZeroBias 2025:** 10417/10427 jobs finished, runtime median 6.2 h, max 22.5 h. The 10 failed jobs (8901) were not code bugs:
+  - 2× `bad_alloc` at T2_US_MIT;
+  - 7× segfault in the XRootD client thread at T2_US_Caltech;
+  - 1× at T2_UK_London_IC.
+  - They were resubmitted with Caltech/MIT/Pisa blacklisted and `--maxmemory 2500`.
+- **JetHT 2025 submitted** (branch CMSSW_15_0_15_patch4, a61a375): 14 tasks, 10443 jobs, about 527k lumis.
+  - Local cmsRun test: 89 and 83 of 1000 events pass HLT_PFHT, and the trees are filled.
+  - Whitelist = disk-replica sites except Pisa, Caltech and MIT.
+  - Pitfall: a crab dryrun leaves `crab_<task>/local` (a copy of the release) inside `src/`, and the next sandbox packs it. The copies nested and the 8th dryrun hung on AFS. Move `local/` out after each dryrun (noted in the branch CLAUDE.md).
 
 **Open items for next session:**
-- JetHT 2023 recovery: when done, check `crab report` (processed = mask), then add the 7 new timestamp dirs (261204_131756 … 261204_131825, list in memory) to the JetHT `tuplelist.json` for 2023, then run the JetHT 2023 chains.
-- ZeroBias 2025: watch the runtimes (resubmit with `--maxjobruntime` if needed) and the transfers. T2_CH_CERN had no glideins on 12-04.
-- JetHT 2025: submit only when the user says so. Before that, add the whitelist column to `data_2025_JetHT.txt`.
-- The proxy at `/afs/cern.ch/user/k/kakang/tmp/x509up_u158898` expires 2026-12-10 14:56 CET. The user will renew it; afterwards run one `crab status` per running task.
-- Not decided: rerun of the ZeroBias 2023C/2024G chains on the incomplete files.
-- Carried over from 2026-12-02: the vs-run follow-ups of condor cluster 20368571 (`plot_vs_run2.py` with `ulimit -v 4000000`, the no-cut width vs run for the user, noL1 vs L1, mean vs φ per IOV, forward tables); the real L1 HV history; lumi labels in `plot_common.cc`; 2022 width rise inside C/D; JetHT `2022_22Sep` leftovers; vs-φ categories (on hold).
+- ZeroBias 2025: check the 10 resubmitted jobs, then `crab report` (processed = toProcess), then the tuplelist entries and chains for 2025 (periods not yet defined in the macros).
+- JetHT 2025: watch the runtimes, failures and transfers.
+- The proxy expires 2026-12-10 14:56 CET; the user renews it.
+- Not decided: rerun of the ZeroBias 2023C/2024G chains on the incomplete files; JetHT 2024F/G stay as they are.
+- Carried over: vs-run follow-ups of cluster 20368571, real L1 HV history, lumi labels in `plot_common.cc`, 2022 width rise inside C/D, JetHT `2022_22Sep` leftovers, vs-φ categories (on hold).
 - Standing rules: never run `condor_history`; interactive python ≤ 4 GB; linger always off.
