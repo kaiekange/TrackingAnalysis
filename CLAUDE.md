@@ -155,7 +155,7 @@ At the end of each session, update the "Last Session" section below.
   - Pitfall: a crab dryrun leaves `crab_<task>/local` (a copy of the release) inside `src/`, and the next sandbox packs it. The copies nested and the 8th dryrun hung on AFS. Move `local/` out after each dryrun (noted in the branch CLAUDE.md).
 
 **Open items for next session:**
-- ZeroBias 2025: check the 10 resubmitted jobs, then `crab report` (processed = toProcess), then the tuplelist entries and chains for 2025 (periods not yet defined in the macros).
+- ZeroBias 2025: check the 10 resubmitted jobs, then `crab report` (processed = toProcess), then 2025 tuplelist entries (none yet in either sample) and chains.
 - JetHT 2025: watch the runtimes, failures and transfers.
 - The proxy expires 2026-12-10 14:56 CET; the user renews it.
 - Not decided: rerun of the ZeroBias 2023C/2024G chains on the incomplete files; JetHT 2024F/G stay as they are.
