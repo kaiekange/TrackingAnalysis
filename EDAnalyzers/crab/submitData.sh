@@ -2,8 +2,8 @@
 
 source /cvmfs/cms.cern.ch/crab3/crab.sh
 
-SAMPLETYPE="ZeroBias"
-# SAMPLETYPE="JetHT"
+# SAMPLETYPE="ZeroBias"
+SAMPLETYPE="JetHT"
 
 # CMSSW_15_0_15_patch4: the global tag is given per dataset in the dataset list (2nd column)
 YEAR="2025"  # one of: 2025
