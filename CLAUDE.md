@@ -138,26 +138,20 @@ At the end of each session, update the "Last Session" section below.
 
 ### Last Session
 
-**Date:** 2026-12-06. JetHT 2023 complete and analysed; ZeroBias 2025 crab done (10 jobs resubmitted); JetHT 2025 submitted. Details in memory `project_release_branches.md`.
+**Date:** 2026-12-07. ZeroBias 2025 complete and analysed; JetHT 2025 blacklist resubmit ineffective (overflow); JetHT 2024F/G chains started on the incomplete files. Details in memory `project_release_branches.md`.
 
 **What was done:**
-- **JetHT 2023 crab complete.** The 7 `_rec1` recovery tasks finished 638/638 jobs; `crab report` processed = mask (31756 lumis), and the IIHE file counts equal the job counts.
-  - `JetHT/tuplelist.json` (not in git) has new keys `2023C` (12 paths, 1216 files) and `2023D` (7 paths, 778 files): the original `261128_*` dirs plus the `_rec1` dirs. No file in the original dirs is newer than 12-02 09:02, so there are no duplicates.
-- **JetHT 2023C/2023D chains DONE** (`chain/launch_jetht23_1206.sh`, systemd-run on lxplus982): every step 100 % of the jobs; pulls 1.01–1.09 (C), 1.05–1.14 (D).
-- **ZeroBias 2025:** 10417/10427 jobs finished, runtime median 6.2 h, max 22.5 h. The 10 failed jobs (8901) were not code bugs:
-  - 2× `bad_alloc` at T2_US_MIT;
-  - 7× segfault in the XRootD client thread at T2_US_Caltech;
-  - 1× at T2_UK_London_IC.
-  - They were resubmitted with Caltech/MIT/Pisa blacklisted and `--maxmemory 2500`.
-- **JetHT 2025 submitted** (branch CMSSW_15_0_15_patch4, a61a375): 14 tasks, 10443 jobs, about 527k lumis.
-  - Local cmsRun test: 89 and 83 of 1000 events pass HLT_PFHT, and the trees are filled.
-  - Whitelist = disk-replica sites except Pisa, Caltech and MIT.
-  - Pitfall: a crab dryrun leaves `crab_<task>/local` (a copy of the release) inside `src/`, and the next sandbox packs it. The copies nested and the 8th dryrun hung on AFS. Move `local/` out after each dryrun (noted in the branch CLAUDE.md).
+- **ZeroBias 2025 crab complete:** 10427/10427 jobs, `crab report` processed = toProcess (260516 lumis), IIHE file counts = job counts. `ZeroBias/tuplelist.json` (not in git) has new keys 2025C–G.
+- **2025D empty trees:** in runs 395896–395948 HLT_ZeroBias_v14 accepted no event (the ZeroBias PD holds only HLT_Random_v3 events there), so 236 crab outputs have empty trees (correct behaviour of Residuals.cc). `ZeroBias/fill_hists.py` now drops files whose tree has 0 entries (`drop_empty`: files < 1 MB are opened; an unreadable file stops the listing). The 2025D lumi label stays 25.82 fb⁻¹ (user).
+- **ZeroBias 2025C–G chains DONE:** all chunks, pulls 1.01–1.10, ip_res 50/50. Median σ(d0)/σ(dz) (pt_alleta, conv) vs 2022C: 25C +29/+27 %, 25D +36/+32 %, 25E +40/+34 %, 25F +48/+35 %, 25G +59/+41 % (2025 all Prompt).
+- **compare_eras:** ratio-panel upper limit = max + 0.02 (was the 99th percentile, which clipped 2025G). All old compare_eras dirs deleted (user); the combined figures live in `test_figures/compare_eras_all` (ZB 2022–2025; JetHT 12 eras so far). Future eras (2026) are re-rendered into the same dir.
+- **JetHT 2025:** the 12-07 resubmit with `--siteblacklist` did not help: `CMS_ALLOW_OVERFLOW=True` re-adds blacklisted sites (GRIF black-hole node, IC/RALPP remote-read segfaults). Recovery tasks (lumiMask = notFinished, explicit whitelist, `+CMS_ALLOW_OVERFLOW=False`) agreed, but only from 12-08.
+- **JetHT 2024F/G:** tuplelist keys added with the existing (incomplete JetMET1) files (user: use all existing 2022–2024 data); chains running on lxplus923 (`chain/launch_jetht24_1207.sh`, unit `jetht1207`).
 
 **Open items for next session:**
-- ZeroBias 2025: check the 10 resubmitted jobs, then `crab report` (processed = toProcess), then 2025 tuplelist entries (none yet in either sample) and chains.
-- JetHT 2025: watch the runtimes, failures and transfers.
+- JetHT 2024F/G chains: check every step, re-render JetHT `compare_eras_all` with all 14 eras (2024F 28.04, 2024G 38.07 fb⁻¹), delete `/tmp/kakang/krb5cc_chain` on lxplus923.
+- 12-08: JetHT 2025 recovery-task configs (show before submitting); then tuplelist + chains. JetHT `fill_hists.py` may need the same `drop_empty` for 2025D (not changed yet).
+- On hold until the user says go: vs-run extension to 2025 (plan B), 2026 submission (CMSSW_16_0_7), JetHT 2024F/G crab recovery.
 - The proxy expires 2026-12-10 14:56 CET; the user renews it.
-- Not decided: rerun of the ZeroBias 2023C/2024G chains on the incomplete files; JetHT 2024F/G stay as they are.
-- Carried over: vs-run follow-ups of cluster 20368571, real L1 HV history, lumi labels in `plot_common.cc`, 2022 width rise inside C/D, JetHT `2022_22Sep` leftovers, vs-φ categories (on hold).
+- Carried over: vs-run follow-ups of cluster 20368571, real L1 HV history, lumi labels in `plot_common.cc`, 2022 width rise inside C/D, JetHT `2022_22Sep` leftovers, vs-φ categories (on hold), rerun of ZeroBias 2023C/2024G on the incomplete files (not decided).
 - Standing rules: never run `condor_history`; interactive python ≤ 4 GB; linger always off.

@@ -36,7 +36,7 @@ def cmsenv_run(cmd):
 def list_files(period):
     """List the input files on the submit host, so the jobs need no directory listing."""
     tuplelist = json.load(open(f"{MACRO_DIR}/tuplelist.json"))
-    files = []
+    files, sizes = [], {}
     for entry in tuplelist[period]["data"]:
         m = re.match(r"(root://[^/]+)/(/.*)", entry["path"])
         server, path = m.group(1), m.group(2)
@@ -48,9 +48,33 @@ def list_files(period):
             parts = line.split()
             if parts and parts[-1].endswith(".root") and int(parts[3]) > 0:
                 files.append(f"{server}/{parts[-1]}")
+                sizes[files[-1]] = int(parts[3])
                 n += 1
         print(f"{entry['path']}: {n} files")
-    return files
+    return drop_empty(files, sizes)
+
+
+def drop_empty(files, sizes):
+    """Drop files whose tree has 0 entries: a crab job whose events all fail HLT_ZeroBias_v* writes an empty tree
+    (2025D runs 395896-395948: the ZeroBias PD there holds only HLT_Random events). Only files under 1 MB are opened;
+    a file that cannot be opened or has no tree stops the listing."""
+    small = [f for f in files if sizes[f] < 1000000]
+    if not small:
+        return files
+    script = ("python3 - <<'EOF'\nimport sys, ROOT\n"
+              f"for f in {small!r}:\n"
+              "    t = ROOT.TFile.Open(f)\n"
+              "    tr = t.Get('residuals/tree') if t and not t.IsZombie() else None\n"
+              "    if not tr: print('BAD', f); sys.exit(1)\n"
+              "    print('ENTRIES', tr.GetEntries(), f)\nEOF")
+    out = cmsenv_run(script)
+    if out.returncode != 0:
+        sys.exit("cannot check the small files:\n" + out.stdout + out.stderr)
+    empty = {l.split()[2] for l in out.stdout.splitlines() if l.startswith("ENTRIES 0 ")}
+    if len([l for l in out.stdout.splitlines() if l.startswith("ENTRIES ")]) != len(small):
+        sys.exit("small-file check incomplete:\n" + out.stdout + out.stderr)
+    print(f"dropped {len(empty)} files with an empty tree ({len(small)} files under 1 MB checked)")
+    return [f for f in files if f not in empty]
 
 
 def njobs(period):

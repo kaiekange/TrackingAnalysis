@@ -90,7 +90,7 @@ def figure(var, xkey, cat, title, name):
         if n > 1:
             hep.cms.lumitext("(13.6 TeV)", ax=axs[0, -1])
         a = np.concatenate(rats); a = a[np.isfinite(a)]
-        rx0.set_ylim(min(np.percentile(a, 1), 1) - 0.02, max(np.percentile(a, 99), 1) + 0.02)
+        rx0.set_ylim(min(np.percentile(a, 1), 1) - 0.02, max(np.max(a), 1) + 0.02)
         rx0.set_ylabel(f"era / {REF}", fontsize=20)
         fig.align_ylabels([ax0, rx0])
         fig.savefig(f"{outdir}/{name}_{var}_{q}_{model}.png", dpi=100, bbox_inches="tight")
