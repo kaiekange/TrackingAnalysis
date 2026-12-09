@@ -1,0 +1,6 @@
+# dataset  globaltag (CMSSW_16_0_7; 161X given by the user)  whitelist (DISK sites except T2_IT_Pisa, T2_US_Caltech, T2_US_MIT, T2_FR_GRIF, T2_US_UCSD; DAS 2026-12-09)
+# 2026B and 2026D only (2026C = low-PU run, ignored; 2026A not used)
+/JetMET0/Run2026B-PromptReco-v1/MINIAOD 161X_dataRun3_Prompt_v1 T1_ES_PIC,T1_UK_RAL
+/JetMET1/Run2026B-PromptReco-v1/MINIAOD 161X_dataRun3_Prompt_v1 T1_IT_CNAF,T1_US_FNAL,T2_US_Florida,T2_US_Nebraska,T2_US_Purdue,T2_US_Wisconsin
+/JetMET0/Run2026D-PromptReco-v1/MINIAOD 161X_dataRun3_Prompt_v1 T1_ES_PIC,T1_US_FNAL,T2_US_Florida,T2_US_Nebraska,T2_US_Purdue,T2_US_Wisconsin
+/JetMET1/Run2026D-PromptReco-v1/MINIAOD 161X_dataRun3_Prompt_v1 T1_FR_CCIN2P3,T1_US_FNAL,T2_UK_London_IC,T1_DE_KIT,T1_IT_CNAF,T1_UK_RAL,T2_BE_IIHE,T2_CH_CERN,T2_DE_DESY,T2_DE_RWTH,T2_ES_CIEMAT,T2_IT_Bari,T2_US_Florida,T2_US_Nebraska,T2_US_Purdue,T2_US_Wisconsin

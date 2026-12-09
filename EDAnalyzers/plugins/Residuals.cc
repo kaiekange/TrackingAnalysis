@@ -142,7 +142,7 @@ Residuals::~Residuals() {}
 void Residuals::beginJob()
 {
     TFile &f = fs->file();
-    f.SetCompressionAlgorithm(ROOT::kZSTD);
+    f.SetCompressionAlgorithm(ROOT::RCompressionSetting::EAlgorithm::kZSTD);
     f.SetCompressionLevel(5);
     ftree = new ResTree(fs->make<TTree>("tree", "tree"));
     ftree->CreateBranches(runOnData);

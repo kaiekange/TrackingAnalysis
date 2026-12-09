@@ -10,7 +10,7 @@ config.JobType.pluginName = 'Analysis'
 config.JobType.pyCfgParams = ['RunOnData=True', 'GlobalTag=GLOBALTAG', 'EventScale=EVENTSCALE', 'EventModulo=EVENTMODULO', 'SampleType=SAMPLETYPE']
 config.JobType.allowUndistributedCMSSW = True
 #config.JobType.maxMemoryMB = 4000
-config.JobType.maxJobRuntimeMin = 3000 # min
+config.JobType.maxJobRuntimeMin = 1440 # min; most sites give glideins of at most 48 h, a 3000 min request never matches there
 
 config.section_('Data')
 config.Data.splitting='LumiBased'
@@ -31,3 +31,6 @@ config.section_('Site')
 # config.Site.storageSite = 'T2_CH_CERN'
 # config.Site.storageSite = 'T3_CH_CERNBOX'
 config.Site.storageSite = 'T2_BE_IIHE'
+config.section_('Debug')
+# no overflow: jobs run only at whitelisted sites holding the data (2025: overflow sent jobs to the GRIF black-hole node and to remote reads that crashed in XrdAdaptor)
+config.Debug.extraJDL = ['+CMS_ALLOW_OVERFLOW=False']
