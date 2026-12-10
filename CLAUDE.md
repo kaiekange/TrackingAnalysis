@@ -138,37 +138,16 @@ At the end of each session, update the "Last Session" section below.
 
 ### Last Session
 
-**Date:** 2026-12-09. JetHT 2025 crab is complete after the recovery tasks. 2026 B and D are submitted for ZeroBias and JetHT (CMSSW_16_0_7). Details in memory `project_release_branches.md`.
+**Date:** 2026-12-10. 2026 crab + analysis complete (ZB + JetHT B/D); era comparison plots 2022–2026 rendered. Details in memory `project_release_branches.md`.
 
 **What was done:**
-- **JetHT 2025 recovery (12-08):** 9 tasks `<task>_rec1` on branch `CMSSW_15_0_15_patch4` (`crab/recovery_20261208/`, masks in `crab/JSON/recovery_20261208/`). Details are in that branch's CLAUDE.md.
-  - Mask = notFinishedLumis minus the lumis of 21 failed jobs whose output was already valid on IIHE.
-  - Setup: `+CMS_ALLOW_OVERFLOW=False`; whitelist without GRIF, IC, RALPP, UCSD, JINR; JetMET0 G at T1_UK_RAL only.
-  - The JetMET0 G crashes were in the XRootD client thread (`XrdAdaptor` multi-source open through the AAA redirector), not in Residuals. At RAL the jobs read locally and all 420 succeeded.
-  - Result (12-09): 863/863 jobs finished, processed lumis = mask for every task, IIHE files = jobs. So each 2025 JetHT dataset = original dir (`261206_*`) + rec1 dir (`261208_*`).
-- **2026 submission (12-09):** only 2026B and 2026D (2026C = low-PU run, ignored; 2026A not used). Lumis B 15.28, D 10.03 fb⁻¹ (user).
-  - Golden: latest official `Cert_Collisions2026_401624_403937_golden.json`.
-  - Tests in CMSSW_16_0_7: GLIBC 2.14. Local 1000-event runs of ZB B/D and JetMET0 B / JetMET1 D: exit 0, trees filled. `process.residuals` is identical to 15_0_15_patch4.
-  - GT `161X_dataRun3_Prompt_v1` (user's choice). The first submission used 160X by my mistake; it was killed and resubmitted with 161X. The killed task dirs are in `crab/killed_160X/`, and their IIHE dirs `261209_1058*` (5 stray files) must not go into the tuplelist.
-  - Valid tasks: `261209_120544` (ZB B), `_120547` (ZB D), `_120552` (J0 B), `_120556` (J0 D), `_120559` (J1 B), `_120603` (J1 D); 4543 jobs.
-  - Crab setup: overflow off, whitelists, units ZB 25 / JetHT 50, 1440 min.
-- **GitHub:** branch `CMSSW_16_0_7` pushed for the first time. `CMSSW_15_0_15_patch4` has the recovery configs + masks.
-- **Proxy:** renewed by the user on 12-09, valid to 2026-12-16 11:37 CET.
+- **2026 crab COMPLETE:** all 6 tasks (ZB/JetMET0/JetMET1 × B/D, GT 161X) 100 % finished, IIHE files = jobs, crab report processed == lumisToProcess. Killed 160X IIHE dirs deleted (user OK).
+- **JetHT 2025 DONE:** C–F step 7 checked by hand (50/50 jsons, logs `(int) 0`); fill chunks C–F deleted (EOS 696 GB). `tuplelist.json.bak_20261209` deleted.
+- **tuplelist.json** keys 2026B/2026D added (ZeroBias + JetHT). Note: `*.json` is gitignored, tuplelists are not in git.
+- **2026 chains** launched 09:52 on lxplus9107 (`chain/launch_2026_1210.sh`, unit `c2026_1210`); stopped by the user's logout at ~11:20 with all 4 in **step 4 pv_res** (condor clusters ZB B 20830870, ZB D 20831227, JetHT B 20830755, JetHT D 20830326 keep running). Step 4 checked by hand 13:10 (pv_res ZB 50/50, JetHT 56/56, all return 0); **resumed 13:13 from step 5** on lxplus940 (`chain/launch_2026_1210b.sh`, unit `c2026_1210b`, logs appended).
 
 **Open items for next session:**
-- JetHT 2025 analysis (needs the user's OK):
-  - tuplelist keys 2025C–G (orig + rec1 dirs);
-  - decide whether JetHT `fill_hists.py` needs `drop_empty` (check 2025D for empty trees first);
-  - chains.
-- Watch the 2026 crab tasks. Then `crab report` and the IIHE file counts, tuplelist keys 2026B/2026D, chains.
-- Whether to delete the stray files in the killed 2026 IIHE dirs (user decides).
-- On hold until the user says go: vs-run extension to 2025 (plan B), JetHT 2024F/G crab recovery.
-- Carried over:
-  - vs-run follow-ups of cluster 20368571;
-  - real L1 HV history;
-  - lumi labels in `plot_common.cc` (add 2025 JetHT, 2026 B 15.28 / D 10.03);
-  - 2022 width rise inside C/D;
-  - JetHT `2022_22Sep` leftovers;
-  - vs-φ categories (on hold);
-  - rerun of ZeroBias 2023C/2024G on the incomplete files (not decided).
-- Standing rules: never run `condor_history`; interactive python ≤ 4 GB; linger always off (chains die at logout); never change a user-given parameter (GT, release, lumis) without asking.
+- 2026 DONE (12-10 21:20, steps 5–7 all checks OK; pulls ZB 1.02–1.08, JetHT 1.04–1.18; consistent with 2025G). fill chunks 2026 + krb5 copy deleted. compare_eras_all (dscb, 48 ZB / 68 JetHT files) and compare_pv_eras_all (6 each) re-rendered 21:54 with all eras 2022C–2026D (21 eras, 5 year columns, ratio to 2022C).
+- `log160_J0.txt` in the repo root awaits the user's OK; commit `compare_pv_eras.py` only when asked.
+- Carried over: vs-run extension to 2025; JetHT 2024F/G crab recovery (on hold); lumi labels in `plot_common.cc`; vs-run follow-ups; real L1 HV history; 2022 width rise inside C/D; JetHT `2022_22Sep` leftovers; vs-φ (on hold); rerun of ZeroBias 2023C/2024G on incomplete files (not decided); move fill/range chunks to group space (proposed); 16_0_7 branch: crab/submit_2026, killed_160X untracked.
+- Standing rules: never run `condor_history`; interactive python ≤ 4 GB; linger always off (chains die at logout); never change a user-given parameter (GT, release, lumis) without asking; never touch H2DW.
