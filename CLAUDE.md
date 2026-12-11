@@ -138,16 +138,16 @@ At the end of each session, update the "Last Session" section below.
 
 ### Last Session
 
-**Date:** 2026-12-10. 2026 crab + analysis complete (ZB + JetHT B/D); era comparison plots 2022–2026 rendered. Details in memory `project_release_branches.md`.
+**Date:** 2026-12-11. Full Run 3 width-vs-run plot with BPix L1 hit loss; 2024H L1-loss episode checked in conddb; outdated figures deleted. Details in memory `project_era_comparison.md`.
 
 **What was done:**
-- **2026 crab COMPLETE:** all 6 tasks (ZB/JetMET0/JetMET1 × B/D, GT 161X) 100 % finished, IIHE files = jobs, crab report processed == lumisToProcess. Killed 160X IIHE dirs deleted (user OK).
-- **JetHT 2025 DONE:** C–F step 7 checked by hand (50/50 jsons, logs `(int) 0`); fill chunks C–F deleted (EOS 696 GB). `tuplelist.json.bak_20261209` deleted.
-- **tuplelist.json** keys 2026B/2026D added (ZeroBias + JetHT). Note: `*.json` is gitignored, tuplelists are not in git.
-- **2026 chains** launched 09:52 on lxplus9107 (`chain/launch_2026_1210.sh`, unit `c2026_1210`); stopped by the user's logout at ~11:20 with all 4 in **step 4 pv_res** (condor clusters ZB B 20830870, ZB D 20831227, JetHT B 20830755, JetHT D 20830326 keep running). Step 4 checked by hand 13:10 (pv_res ZB 50/50, JetHT 56/56, all return 0); **resumed 13:13 from step 5** on lxplus940 (`chain/launch_2026_1210b.sh`, unit `c2026_1210b`, logs appended).
+- **Deleted outdated figures (user: class A):** JetHT `figures/2022_22Sep`, `test_figures/2022C_vs_2022D`, `test_figures/2022{C,D,E}/results`; ZeroBias `test_figures/2022{C..G}/results` (+ the dirs left empty). Kept (class B, user): compare_eras_2025, vs-run dirs, anomaly_scan, 2022C sigpv/clip/convfit/... studies, `2022D/models`.
+- **Full Run 3 vs run (2022C–2026D):** ZeroBias `test_figures/run3_vs_run/plot_run3_vs_run.py` → `pt3to10_eta1p3_{d0,dz}_width_vs_run.png` (3<pT<10 GeV, |η|<1.3, all tracks; dashed = pixel template IOVs; right axis = BPix L1 bias from template titles, L1 only (user: L2 not needed); lower panel = fraction of tracks without an L1 hit). 2025–26 fill: condor cluster 20950375, 253 jobs, all OK, chunks in `run3_vs_run/chunks`. Fill scripts live outside git in `/afs/cern.ch/work/k/kakang/IPres/chain/vsrun/` (`fill_vs_run3.py` RUNS extended, `fill_vs_run4.{sh,sub}`, `jobs4_all.txt`).
+- Result: no width drop at the 2025 template IOVs (392278, 396598, 398006, 398513; 2026 has no new IOV); in 2025–26 width and L1 loss rise together (no-L1 12 % in 2025C → 42 % in 2026D).
+- **2024H L1-loss episode:** no-L1 jumps 12.7 → 17.7 % exactly at template/GenError/LA IOV 385550 (L1 525→575 V) and drops 21.2 → 14.7 % between runs 386285 and 386319 inside 2024H. conddb (140X_dataRun3_Prompt_v4, all tracker tags, runs 385400–386600): no pixel-conditions IOV at the drop (only routine alignment PCL). Leading hypothesis (unverified, needs DCS/elog): a detector-side operation (e.g. real HV raised to match the template).
 
 **Open items for next session:**
-- 2026 DONE (12-10 21:20, steps 5–7 all checks OK; pulls ZB 1.02–1.08, JetHT 1.04–1.18; consistent with 2025G). fill chunks 2026 + krb5 copy deleted. compare_eras_all (dscb, 48 ZB / 68 JetHT files) and compare_pv_eras_all (6 each) re-rendered 21:54 with all eras 2022C–2026D (21 eras, 5 year columns, ratio to 2022C).
-- `log160_J0.txt` in the repo root awaits the user's OK; commit `compare_pv_eras.py` only when asked.
-- Carried over: vs-run extension to 2025; JetHT 2024F/G crab recovery (on hold); lumi labels in `plot_common.cc`; vs-run follow-ups; real L1 HV history; 2022 width rise inside C/D; JetHT `2022_22Sep` leftovers; vs-φ (on hold); rerun of ZeroBias 2023C/2024G on incomplete files (not decided); move fill/range chunks to group space (proposed); 16_0_7 branch: crab/submit_2026, killed_160X untracked.
+- Proposed, not answered/requested: dpi 100 → 300 (+ PDF) in `compare_eras.py` / `compare_pv_eras.py`; cause of 2026 ZB PV first-bin B = D (D 4–5 % worse from bin 1 on); per-run L1 ladder φ-pattern amplitude test across 385550/386300 (user 12-11: just record, do not start).
+- `log160_J0.txt` in the repo root (untracked) awaits the user's OK.
+- Carried over: JetHT 2024F/G crab recovery (on hold); lumi labels in `plot_common.cc`; real L1 HV history; 2022 width rise inside C/D; JetHT `2022_22Sep` tuplelist key + json/hists dirs; vs-φ (on hold); rerun of ZeroBias 2023C/2024G on incomplete files (not decided); move fill/range chunks to group space (proposed); 16_0_7 branch: crab/submit_2026, killed_160X untracked.
 - Standing rules: never run `condor_history`; interactive python ≤ 4 GB; linger always off (chains die at logout); never change a user-given parameter (GT, release, lumis) without asking; never touch H2DW.
